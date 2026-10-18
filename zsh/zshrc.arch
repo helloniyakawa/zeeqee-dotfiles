@@ -1,0 +1,109 @@
+# Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
+# Initialization code that may require console input (password prompts, [y/n]
+# confirmations, etc.) must go above this block; everything else may go below.
+if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
+fi
+
+source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme
+
+# To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
+[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
+
+# CONFIGURASI .ZSH AGAR CANGGIH
+
+# 1. Aktifkan Sistem Autocomplete Bawaan Zsh (Wajib Paling Atas)
+autoload -Uz compinit
+compinit
+
+# Konfigurasi Menu Autocomplete agar bisa dipilih pakai tombol Panah/Arrow
+zstyle ':completion:*' menu select
+
+# 2. Konfigurasi History (Agar Autosuggestions Punya Bank Data yang Banyak)
+HISTFILE=~/.zsh_history
+HISTSIZE=10000
+SAVEHIST=10000
+setopt appendhistory       # Tambahkan history tanpa menimpa file lama
+setopt sharehistory        # Berbagi history antar tab Ghostty secara real-time
+setopt histignorealldups   # Jangan simpan perintah yang sama berulang kali
+
+for plugin in \
+  /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh \
+  /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh \
+  /usr/share/zsh/plugins/zsh-autopair/autopair.zsh; do
+  [[ -r $plugin ]] && source $plugin
+done
+unset plugin
+
+# cursor block
+echo -ne '\e[2 q'
+zle-line-init() { echo -ne '\e[2 q' }
+zle -N zle-line-init
+
+# alias
+alias ls='eza --icons --color=always --group-directories-first'
+alias ll='eza -la --icons --color=always --group-directories-first'
+alias la='eza --icons --color=always --group-directories-first -a'
+alias lt='eza --icons --color=always --tree --level=2'
+
+# git - default (akselera-yaka)
+alias gs='git status'
+alias ga='git add .'
+alias gcm='git commit -m'
+alias gco='git checkout'
+alias gsw='git switch -c'
+alias gl='git log --pretty=format:"%h %ad %s" --date=short'
+alias gp='git push'
+alias gpo='git push origin'
+alias gpl='git pull'
+alias gplo='git pull origin'
+alias gplro='git pull --rebase origin'
+alias gclone='git clone'
+alias gra='git remote add'
+alias grr='git remote remove'
+
+# git - personal (zeeqee)
+gitz() {
+    GIT_SSH_COMMAND="ssh -i ~/.ssh/id_ed25519_personal -o IdentitiesOnly=yes -o IdentityAgent=none" \
+    GIT_AUTHOR_NAME="zeeqee" \
+    GIT_AUTHOR_EMAIL="ramdhaniyw@gmail.com" \
+    GIT_COMMITTER_NAME="zeeqee" \
+    GIT_COMMITTER_EMAIL="ramdhaniyw@gmail.com" \
+    git "$@"
+}
+alias gaz='gitz add .'
+alias gcmz='gitz commit -m'
+alias gcoz='gitz checkout'
+alias gswz='gitz switch -c'
+alias gpz='gitz push'
+alias gpoz='gitz push origin'
+alias gplz='gitz pull'
+alias gploz='gitz pull origin'
+alias gplroz='gitz pull --rebase origin'
+alias gclonez='gitz clone'
+alias graz='gitz remote add'
+alias grrz='gitz remote remove'
+
+# fzf, zoxide, bat, claude, neovim: shared with macOS/Ubuntu via extras.zsh
+# (resolved next to this file, following the ~/.zshrc symlink)
+source "${${(%):-%x}:A:h}/extras.zsh"
+
+# Added by Antigravity CLI installer
+export PATH="$HOME/.local/bin:$PATH"
+
+# yazi
+function y() {
+	local tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
+	yazi "$@" --cwd-file="$tmp"
+	if cwd="$(command cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
+		builtin cd -- "$cwd"
+	fi
+	rm -f -- "$tmp"
+}
+
+# Arahkan perkakas yang bicara API Docker ke Podman rootless (lazydocker, docker-compose
+# standalone, testcontainers, dsb). Tanpa ini mereka mencari /var/run/docker.sock yang
+# sudah tidak ada. Soketnya disediakan podman.socket milik user, dan `loginctl
+# enable-linger` menjaganya tetap hidup di luar sesi login.
+export DOCKER_HOST="unix://${XDG_RUNTIME_DIR:-/run/user/$UID}/podman/podman.sock"

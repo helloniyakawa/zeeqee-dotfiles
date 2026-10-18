@@ -1,0 +1,7 @@
+# editor/app backups
+*.bak*
+*.save
+*~
+
+# noctalia plugins are downloaded; plugins.json records which ones
+noctalia/plugins/
