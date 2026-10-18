@@ -25,6 +25,7 @@ fi
 alias c='claude'
 alias cc='claude -c'
 alias cr='claude --resume'
+alias co='cd /home/yaka/ZQ-Space/yaka-vault && claude'
 
 # neovim
 alias v='NVIM_APPNAME=neobean nvim'
